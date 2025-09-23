@@ -3,11 +3,3 @@ builder = "NIXPACKS"
 
 [deploy]
 startCommand = "dotnet WishList_Backend.dll --urls=http://0.0.0.0:$PORT"
-restartPolicy = "on-failure"
-
-[build.env]
-NODE_VERSION = "18"
-
-[env]
-ASPNETCORE_ENVIRONMENT = "Production"
-ASPNETCORE_URLS = "http://0.0.0.0:$PORT"
