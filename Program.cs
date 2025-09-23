@@ -130,5 +130,20 @@ app.MapGet("/test-db", async (AppDbContext context) =>
     }
 });
 
+app.MapPost("/seed", async (AppDbContext context) =>
+{
+    var items = new[]
+    {
+        new ListItem { Description = "Тестовое желание 1" },
+        new ListItem { Description = "Тестовое желание 2" },
+        new ListItem { Description = "Тестовое желание 3" }
+    };
+
+    context.ListItems.AddRange(items);
+    await context.SaveChangesAsync();
+
+    return Results.Ok("Тестовые данные добавлены");
+});
+
 Console.WriteLine($"🚀 Server starting on port {port}");
 app.Run();
