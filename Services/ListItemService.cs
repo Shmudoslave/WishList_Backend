@@ -16,7 +16,7 @@ namespace WishList_Backend.Services
         public async Task<List<ListItem>> GetAllItemsAsync()
         {
             return await _context.ListItems
-                .OrderByDescending(x => x.CreatedAt) // Новые желания сначала
+                .OrderByDescending(x => x.CreatedAt)
                 .ToListAsync();
         }
 
@@ -36,6 +36,18 @@ namespace WishList_Backend.Services
             _context.ListItems.Add(item);
             await _context.SaveChangesAsync();
             return item;
+        }
+
+        public async Task<ListItem?> UpdateItemAsync(int id, string newDescription)
+        {
+            var existingItem = await _context.ListItems.FindAsync(id);
+            if (existingItem == null) return null;
+
+            existingItem.Description = newDescription;
+            existingItem.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return existingItem;
         }
 
         public async Task<bool> DeleteItemAsync(int id)

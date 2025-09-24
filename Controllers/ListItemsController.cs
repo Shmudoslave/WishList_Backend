@@ -15,7 +15,6 @@ namespace WishList_Backend.Controllers
             _service = service;
         }
 
-        // GET: api/listitems - получить все желания
         [HttpGet]
         public async Task<ActionResult<List<ListItem>>> GetAll()
         {
@@ -23,7 +22,6 @@ namespace WishList_Backend.Controllers
             return Ok(items);
         }
 
-        // GET: api/listitems/5 - получить желание по ID
         [HttpGet("{id}")]
         public async Task<ActionResult<ListItem>> GetById(int id)
         {
@@ -32,7 +30,6 @@ namespace WishList_Backend.Controllers
             return Ok(item);
         }
 
-        // POST: api/listitems - добавить новое желание
         [HttpPost]
         public async Task<ActionResult<ListItem>> Create([FromBody] CreateItemRequest request)
         {
@@ -43,7 +40,18 @@ namespace WishList_Backend.Controllers
             return CreatedAtAction(nameof(GetById), new { id = createdItem.Id }, createdItem);
         }
 
-        // DELETE: api/listitems/5 - удалить желание
+        [HttpPut("{id}")]
+        public async Task<ActionResult<ListItem>> Update(int id, [FromBody] UpdateItemRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Description))
+                return BadRequest(new { message = "Описание не может быть пустым" });
+
+            var updatedItem = await _service.UpdateItemAsync(id, request.Description);
+            if (updatedItem == null) return NotFound(new { message = "Желание не найдено" });
+
+            return Ok(updatedItem);
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -53,8 +61,12 @@ namespace WishList_Backend.Controllers
         }
     }
 
-    // DTO для создания желания
     public class CreateItemRequest
+    {
+        public string Description { get; set; } = string.Empty;
+    }
+
+    public class UpdateItemRequest
     {
         public string Description { get; set; } = string.Empty;
     }
