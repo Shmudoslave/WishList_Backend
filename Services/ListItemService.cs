@@ -44,7 +44,6 @@ namespace WishList_Backend.Services
             if (existingItem == null) return null;
 
             existingItem.Description = newDescription;
-            existingItem.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return existingItem;

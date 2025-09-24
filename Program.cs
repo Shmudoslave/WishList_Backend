@@ -32,7 +32,7 @@ if (!string.IsNullOrEmpty(connectionString))
             Password = userInfo[1],
             Database = databaseUri.LocalPath.TrimStart('/'),
             SslMode = SslMode.Require,
-            TrustServerCertificate = true,
+            //TrustServerCertificate = true,
             Pooling = true,
             Timeout = 30
         }.ToString();
