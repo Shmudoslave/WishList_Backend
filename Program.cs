@@ -13,6 +13,7 @@ builder.WebHost.UseUrls($"http://*:{port}");
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddScoped<ICommentService, CommentService>();
 
 // База данных
 var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL");

@@ -22,6 +22,34 @@ namespace WishList_Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WishList_Backend.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("ListItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListItemId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("WishList_Backend.Models.ListItem", b =>
                 {
                     b.Property<int>("Id")
@@ -43,6 +71,22 @@ namespace WishList_Backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ListItems");
+                });
+
+            modelBuilder.Entity("WishList_Backend.Models.Comment", b =>
+                {
+                    b.HasOne("WishList_Backend.Models.ListItem", "ListItem")
+                        .WithMany("Comments")
+                        .HasForeignKey("ListItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ListItem");
+                });
+
+            modelBuilder.Entity("WishList_Backend.Models.ListItem", b =>
+                {
+                    b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618
         }
