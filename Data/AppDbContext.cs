@@ -9,6 +9,7 @@ namespace WishList_Backend.Data
 
         public DbSet<ListItem> ListItems { get; set; }
         public DbSet<Comment> Comments { get; set; }
+        public DbSet<FileAttachment> FileAttachments { get; set; }  // ← ПЕРЕИМЕНОВАЛ
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -18,13 +19,16 @@ namespace WishList_Backend.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Description)
                     .IsRequired()
-                    .HasMaxLength(1000); // ← ПРАВИЛЬНО: HasMaxLength (с большой L)
-
+                    .HasMaxLength(1000);
                 entity.Property(e => e.CreatedAt)
-                    .HasDefaultValueSql("NOW()"); // ← ПРАВИЛЬНО: HasDefaultValueSql (с большой V и S)
+                    .HasDefaultValueSql("NOW()");
 
-                // Связь один-ко-многим с комментариями
                 entity.HasMany(e => e.Comments)
+                      .WithOne(e => e.ListItem)
+                      .HasForeignKey(e => e.ListItemId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(e => e.Attachments)
                       .WithOne(e => e.ListItem)
                       .HasForeignKey(e => e.ListItemId)
                       .OnDelete(DeleteBehavior.Cascade);
@@ -36,10 +40,36 @@ namespace WishList_Backend.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Text)
                     .IsRequired()
-                    .HasMaxLength(2000); // ← ПРАВИЛЬНО
-
+                    .HasMaxLength(2000);
                 entity.Property(e => e.CreatedAt)
-                    .HasDefaultValueSql("NOW()"); // ← ПРАВИЛЬНО
+                    .HasDefaultValueSql("NOW()");
+
+                entity.HasOne(e => e.ListItem)
+                      .WithMany(e => e.Comments)
+                      .HasForeignKey(e => e.ListItemId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Конфигурация для FileAttachment
+            modelBuilder.Entity<FileAttachment>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.FileName)
+                    .IsRequired()
+                    .HasMaxLength(255);
+                entity.Property(e => e.FilePath)
+                    .IsRequired()
+                    .HasMaxLength(500);
+                entity.Property(e => e.ContentType)
+                    .IsRequired()
+                    .HasMaxLength(100);
+                entity.Property(e => e.CreatedAt)
+                    .HasDefaultValueSql("NOW()");
+
+                entity.HasOne(e => e.ListItem)
+                      .WithMany(e => e.Attachments)
+                      .HasForeignKey(e => e.ListItemId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

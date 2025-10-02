@@ -50,6 +50,47 @@ namespace WishList_Backend.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("WishList_Backend.Models.FileAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ListItemId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListItemId");
+
+                    b.ToTable("FileAttachments");
+                });
+
             modelBuilder.Entity("WishList_Backend.Models.ListItem", b =>
                 {
                     b.Property<int>("Id")
@@ -84,8 +125,21 @@ namespace WishList_Backend.Migrations
                     b.Navigation("ListItem");
                 });
 
+            modelBuilder.Entity("WishList_Backend.Models.FileAttachment", b =>
+                {
+                    b.HasOne("WishList_Backend.Models.ListItem", "ListItem")
+                        .WithMany("Attachments")
+                        .HasForeignKey("ListItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ListItem");
+                });
+
             modelBuilder.Entity("WishList_Backend.Models.ListItem", b =>
                 {
+                    b.Navigation("Attachments");
+
                     b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618

@@ -14,6 +14,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
 // База данных
 var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL");
@@ -99,6 +100,7 @@ app.UseHttpsRedirection();
 app.UseCors("AllowAll"); // ПРАВИЛЬНЫЕ КАВЫЧКИ
 app.UseAuthorization();
 app.MapControllers(); // ПРАВИЛЬНОЕ ИМЯ МЕТОДА
+app.UseStaticFiles();
 
 // Health checks - ИСПРАВЛЕННЫЙ КОД
 app.MapGet("/", () => Results.Ok(new
@@ -130,6 +132,11 @@ app.MapGet("/test-db", async (AppDbContext context) =>
         return Results.Problem($"Database connection failed: {ex.Message}");
     }
 });
+var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+if (!Directory.Exists(webRootPath)) 
+{
+    Directory.CreateDirectory(webRootPath);
+}
 
 
 Console.WriteLine($"🚀 Server starting on port {port}");

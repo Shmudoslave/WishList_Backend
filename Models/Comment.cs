@@ -1,3 +1,5 @@
+using System.Net.Mail;
+
 namespace WishList_Backend.Models
 {
     public class Comment 
