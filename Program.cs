@@ -48,7 +48,6 @@ if (!string.IsNullOrEmpty(connectionString))
     }
 }
 
-// Fallback на локальную строку подключения
 if (string.IsNullOrEmpty(connectionString))
 {
     connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -58,10 +57,8 @@ if (string.IsNullOrEmpty(connectionString))
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// Сервисы приложения
 builder.Services.AddScoped<IListItemService, ListItemService>();
 
-// CORS - ИСПРАВЛЕННЫЙ КОД
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -74,7 +71,6 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Миграции базы данных - ИСПРАВЛЕННЫЙ КОД
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -89,7 +85,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Middleware - ИСПРАВЛЕННЫЙ КОД
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -102,7 +97,6 @@ app.UseAuthorization();
 app.MapControllers(); // ПРАВИЛЬНОЕ ИМЯ МЕТОДА
 app.UseStaticFiles();
 
-// Health checks - ИСПРАВЛЕННЫЙ КОД
 app.MapGet("/", () => Results.Ok(new
 {
     message = "WishList API is running!",
